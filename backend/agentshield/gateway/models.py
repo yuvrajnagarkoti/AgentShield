@@ -27,6 +27,7 @@ class ToolRequest(BaseModel):
     tool: str
     args: dict[str, Any] = Field(default_factory=dict)
     user_message: str = ""
+    turn_call_count: int = 0          # tool calls already made in this agent turn (set by the server)
     context_provenance: list[Provenance] = Field(default_factory=list)
 
 
@@ -55,3 +56,7 @@ class GatewayResult(BaseModel):
     outcome: Outcome | Literal["PENDING"]
     content: str
     approval_id: uuid.UUID | None = None
+    score: int = 0
+    reasons: list[str] = Field(default_factory=list)
+    provenance: list[Provenance] = Field(default_factory=list)
+    post_signals: list[str] = Field(default_factory=list)

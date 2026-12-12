@@ -1,0 +1,42 @@
+AgentShield
+Copyright (c) 2026 The AgentShield team (MP2026CSE248, Graphic Era University)
+Licensed under the MIT License (see LICENSE).
+
+This product includes software adapted from the following projects. Their licence notices are reproduced
+below as the licences require. Full attribution, commits and the list of unmodified libraries are in
+OPEN_SOURCE_REFERENCES.md.
+
+-------------------------------------------------------------------------------------------------
+Sentinel-Agent (https://github.com/0xnarasimha/sentinel-agent), MIT License
+Copyright (c) 2026 Sentinel-Agent contributors
+Used in: backend/agentshield/audit/chain.py (design), detectors/normalize.py, detectors/injection_ml.py
+
+AgentShield by NirmalKBandara (https://github.com/NirmalKBandara/agentshield), MIT License
+Copyright (c) 2026 S. A. N. K. Bandara
+Used in: backend/agentshield/policy/constraints.py (legacy IPv4 parsing for the SSRF guard)
+
+Gitleaks (https://github.com/gitleaks/gitleaks), MIT License
+Copyright (c) 2019 Zachary Rice
+Used in: backend/config/secret_patterns.yaml (subset of detection patterns)
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+  associated documentation files (the "Software"), to deal in the Software without restriction,
+  including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense,
+  and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+  subject to the following conditions: The above copyright notice and this permission notice shall be
+  included in all copies or substantial portions of the Software.
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED.
+
+-------------------------------------------------------------------------------------------------
+AgentShield by codesphere-u (https://github.com/codesphere-u/agentshield), Apache License 2.0
+Vigil (https://github.com/deadbits/vigil-llm), Apache License 2.0
+Used in: backend/config/injection_rules.yaml (detection phrases, rewritten as regular expressions;
+modified from the originals)
+
+detect-secrets (https://github.com/Yelp/detect-secrets), Apache License 2.0, Copyright Yelp, Inc.
+Used unmodified as a library.
+
+protectai/deberta-v3-base-prompt-injection-v2 (https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2),
+Apache License 2.0. Optional model, downloaded by scripts/fetch_model.py; not redistributed in this repository.
+
+A copy of the Apache License 2.0 is available at https://www.apache.org/licenses/LICENSE-2.0

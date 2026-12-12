@@ -18,9 +18,24 @@ from agentshield.config import get_settings
 APP_ROLE = "agentshield_app"
 
 
+def _register_vector(dbapi_conn) -> None:
+    try:
+        from pgvector.psycopg import register_vector
+        register_vector(dbapi_conn)
+    except Exception:  # extension not created yet (first run, before init_db)
+        dbapi_conn.rollback()
+
+
 @lru_cache
 def admin_engine():
-    return create_engine(get_settings().database_url, pool_pre_ping=True, future=True)
+    eng = create_engine(get_settings().database_url, pool_pre_ping=True, future=True)
+
+    @event.listens_for(eng, "connect")
+    def _on_connect(dbapi_conn, _record):  # noqa: ANN001
+        _register_vector(dbapi_conn)
+        dbapi_conn.commit()
+
+    return eng
 
 
 @lru_cache
@@ -29,6 +44,7 @@ def app_engine():
 
     @event.listens_for(eng, "connect")
     def _restrict(dbapi_conn, _record):  # noqa: ANN001
+        _register_vector(dbapi_conn)
         with dbapi_conn.cursor() as cur:
             cur.execute(f"SET ROLE {APP_ROLE}")
         dbapi_conn.commit()

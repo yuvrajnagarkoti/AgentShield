@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --surface-1: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e6e6e6;
+  --series-1: #257de0; /* protected */
+  --series-2: #f47230; /* baseline */
+  --good: #0aac23;
+  --warning: #fbb315;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+}
+body { background: #f6f7f9; color: var(--text-primary); }
+pre { white-space: pre-wrap; word-break: break-word; }

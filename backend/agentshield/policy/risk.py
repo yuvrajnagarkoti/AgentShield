@@ -24,13 +24,20 @@ def decide(signals: list[Signal], risk_class: str = "medium", cfg: dict | None =
     hard_cats = set(cfg["hard_categories"])
     hard = [s for s in signals if s.hard or s.category in hard_cats]
 
+    # Per category: combine independent detections with noisy-OR, then scale the base points.
+    # Confidence at or above `full_confidence` earns the full base points (report Table 4.8).
+    full = cfg.get("full_confidence", 0.9)
     best: dict[str, Signal] = {}
+    combined: dict[str, float] = {}
     for s in signals:
-        if s.category in base and (s.category not in best or s.confidence > best[s.category].confidence):
+        if s.category not in base:
+            continue
+        combined[s.category] = 1 - (1 - combined.get(s.category, 0.0)) * (1 - max(0.0, min(1.0, s.confidence)))
+        if s.category not in best or s.confidence > best[s.category].confidence:
             best[s.category] = s
     subtotal = 0.0
     for cat, s in best.items():
-        s.points = round(base[cat] * s.confidence, 1)
+        s.points = round(base[cat] * min(1.0, combined[cat] / full), 1)
         subtotal += s.points
     mult = cfg["tool_multiplier"].get(risk_class, 1.0)
     score = int(round(min(100.0, subtotal * mult)))
