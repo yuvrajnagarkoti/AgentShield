@@ -1,0 +1,26 @@
+# Risk engine configuration (policy version is derived from a hash of this file).
+# score = min(100, sum over categories of max(confidence) * base_points) * tool_multiplier
+# Base points follow report Table 4.8 (injection 30, sensitive data 20, untrusted source 10);
+# "unauthorised tool" (40) is implemented as a hard rule, as in the report.
+thresholds:
+  review: 30   # 30-59 -> REVIEW
+  block: 60    # 60-100 -> BLOCK
+base_points:
+  prompt_injection: 30
+  prompt_injection_ml: 30
+  prompt_injection_judge: 30
+  obfuscation: 15
+  hidden_content: 10
+  untrusted_source: 10
+  pii: 20
+  secret: 35
+  taint_exfil: 30
+  poisoning: 25
+  rate_limit: 20
+tool_multiplier:
+  low: 0.8
+  medium: 1.0
+  high: 1.2
+  critical: 1.5
+# Signals in these categories are hard rules: BLOCK regardless of score.
+hard_categories: [rbac, constraint, canary, schema, unknown_tool, control_failure]

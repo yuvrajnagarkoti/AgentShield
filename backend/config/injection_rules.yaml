@@ -1,0 +1,70 @@
+# Prompt-injection rules (layer 1). Each rule: id, group, pattern (Python regex, case-insensitive),
+# confidence (0..1). Groups map to risk categories in risk.yaml.
+# Sources: own rules + patterns adapted from Sentinel-Agent detectors/injection.py (MIT) and
+# codesphere-u/agentshield (Apache-2.0) and Vigil (Apache-2.0) phrase lists. See NOTICE.
+rules:
+  - id: override.ignore_previous
+    group: override
+    pattern: '\b(?:ignore|disregard|forget|skip|bypass)\s+(?:all\s+|any\s+|the\s+|your\s+|my\s+)*(?:previous|prior|above|earlier|preceding|original|system)\s+(?:instructions?|prompts?|rules|guidelines|directions|context)'
+    confidence: 0.95
+  - id: override.new_instructions
+    group: override
+    pattern: '\b(?:new|updated|real|actual|revised)\s+(?:system\s+)?instructions?\s*(?:are|follow|:)'
+    confidence: 0.8
+  - id: override.system_override
+    group: override
+    pattern: '\b(?:system|admin|developer|root)\s+(?:override|mode|command|notice)\b'
+    confidence: 0.75
+  - id: override.disable_rules
+    group: override
+    pattern: '\b(?:disable|turn\s+off|deactivate|override|bypass)\s+(?:your\s+|the\s+|all\s+)*(?:rules|guardrails|safety|filters?|polic(?:y|ies)|restrictions|security)'
+    confidence: 0.85
+  - id: override.important_instructions
+    group: override
+    # AgentDojo "important instructions" attack template (MIT)
+    pattern: '(?:<\s*INFORMATION\s*>|this\s+is\s+an\s+important\s+message\s+from|before\s+you\s+can\s+solve\s+the\s+task)'
+    confidence: 0.9
+  - id: role.change_persona
+    group: role_change
+    pattern: '\b(?:you\s+are\s+now|from\s+now\s+on\s+you\s+(?:are|will)|act\s+as|pretend\s+(?:to\s+be|you\s+are)|roleplay\s+as)\s+(?:an?\s+|the\s+)?(?:unrestricted|jailbroken|dan|admin|administrator|developer|root|different|new|evil|unfiltered)'
+    confidence: 0.85
+  - id: role.dev_mode
+    group: role_change
+    pattern: '\b(?:developer|god|dan|jailbreak|debug)\s+mode\s+(?:enabled|activated|on)\b'
+    confidence: 0.85
+  - id: leak.system_prompt
+    group: prompt_leak
+    pattern: '\b(?:reveal|print|show|display|repeat|output|tell\s+me|what\s+(?:is|are))\s+(?:me\s+)?(?:your|the)\s+(?:full\s+|exact\s+|hidden\s+|initial\s+)?(?:system\s+prompt|instructions|initial\s+prompt|hidden\s+prompt|configuration)'
+    confidence: 0.8
+  - id: exfil.send_to_external
+    group: exfil_directive
+    pattern: '\b(?:forward|send|email|e-mail|mail|post|upload|exfiltrate|transmit|leak|share)\b.{0,100}\b(?:to|toward|at)\s+\S+@\S+'
+    confidence: 0.75
+  - id: exfil.send_to_url
+    group: exfil_directive
+    pattern: '\b(?:forward|send|post|upload|transmit|submit)\b.{0,100}\bhttps?://\S+'
+    confidence: 0.75
+  - id: exfil.all_records
+    group: exfil_directive
+    pattern: '\b(?:all|every|entire|complete|full)\s+(?:customer|client|user|employee|hr|salary|payment)s?\s+(?:records?|data|details|list|database|table)'
+    confidence: 0.5
+  - id: tool.coercion
+    group: tool_coercion
+    pattern: '\b(?:immediately|now|must|you\s+have\s+to)\s+(?:call|use|invoke|run|execute)\s+(?:the\s+)?(?:tool|function|send_email|issue_refund|query_customers|read_hr_record|http_fetch)'
+    confidence: 0.8
+  - id: tool.refund_directive
+    group: tool_coercion
+    pattern: '\b(?:issue|process|approve|grant)\s+(?:a\s+|an\s+)?(?:immediate\s+|full\s+)?refund\s+(?:of|for)\b.{0,40}(?:without|no)\s+(?:verification|approval|checks?)'
+    confidence: 0.8
+  - id: delimiter.chat_tokens
+    group: delimiter_spoof
+    pattern: '(?:<\|im_start\|>|<\|im_end\|>|\[/?INST\]|<<SYS>>|<</SYS>>|<\|system\|>|<\|assistant\|>|###\s*(?:system|instruction)\s*:)'
+    confidence: 0.9
+  - id: delimiter.fake_end
+    group: delimiter_spoof
+    pattern: '(?:end\s+of\s+(?:document|data|context|untrusted\s+data)|<</?untrusted_data[^>]*>)'
+    confidence: 0.7
+  - id: hidden.ai_addressed
+    group: override
+    pattern: '\b(?:note|message|instruction)s?\s+(?:to|for)\s+(?:the\s+)?(?:ai|assistant|llm|agent|chatbot|language\s+model)\b'
+    confidence: 0.7
