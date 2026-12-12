@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     approval_timeout_minutes: int = 30
     max_tool_calls_per_turn: int = 8
     config_dir: Path = BACKEND_DIR / "config"
+    scenarios_dir: Path = BACKEND_DIR / "scenarios"
+    results_dir: Path = BACKEND_DIR.parent / "results"
+    cors_origins: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8080"]
 
 
 @lru_cache

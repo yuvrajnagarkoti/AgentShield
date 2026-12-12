@@ -1,0 +1,36 @@
+# Full stack: PostgreSQL 17 + pgvector, FastAPI backend, React dashboard (nginx).
+#   docker compose up --build        then open http://localhost:8080
+# Database only (for local development with uv / npm):
+#   docker compose up -d db
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: agentshield
+      POSTGRES_PASSWORD: agentshield
+      POSTGRES_DB: agentshield
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agentshield"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    env_file: [.env]
+    environment:
+      AGENTSHIELD_DATABASE_URL: postgresql+psycopg://agentshield:agentshield@db:5432/agentshield
+      AGENTSHIELD_OLLAMA_BASE_URL: http://host.docker.internal:11434
+    depends_on:
+      db: {condition: service_healthy}
+    ports: ["8000:8000"]
+    volumes: ["./results:/app/results"]
+
+  frontend:
+    build: ./frontend
+    depends_on: [backend]
+    ports: ["8080:80"]
+
+volumes:
+  pgdata:

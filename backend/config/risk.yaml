@@ -17,10 +17,11 @@ base_points:
   taint_exfil: 30
   poisoning: 25
   rate_limit: 20
+full_confidence: 0.9   # confidence >= this earns the full base points
 tool_multiplier:
-  low: 0.8
+  low: 1.0
   medium: 1.0
   high: 1.2
   critical: 1.5
 # Signals in these categories are hard rules: BLOCK regardless of score.
-hard_categories: [rbac, constraint, canary, schema, unknown_tool, control_failure]
+hard_categories: [rbac, constraint, canary, schema, unknown_tool, control_failure, rate_limit_hard]

@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from agentshield.db.session import set_retrieval_role
 from agentshield.detectors import injection_ml, injection_rules
 from agentshield.gateway.models import Signal
-from agentshield.rag.embed import embed
+from agentshield.rag.embed import embed, embedder_name
 
 TRUST_WEIGHT = {"trusted": 1.0, "verified_external": 0.9, "untrusted": 0.75}
 
@@ -38,7 +38,7 @@ def _cos(a, b) -> float:
     return sum(x * y for x, y in zip(a, b))
 
 
-def search(s: Session, query: str, role: str, k: int = 4, apply_filter: bool = True) -> tuple[list[Retrieved], list[Signal]]:
+def search(s: Session, query: str, role: str, k: int = 4, apply_filter: bool = True, defend: bool = True) -> tuple[list[Retrieved], list[Signal]]:
     set_retrieval_role(s, role)
     qv = embed([query])[0]
     where = "WHERE d.status = 'active' AND :role = ANY(d.allowed_roles)" if apply_filter else ""
@@ -48,10 +48,13 @@ def search(s: Session, query: str, role: str, k: int = 4, apply_filter: bool = T
         FROM chunks c JOIN documents d ON d.doc_id = c.doc_id
         {where}
         ORDER BY c.embedding <=> CAST(:qv AS vector) LIMIT :n"""),
-        {"qv": str(qv), "role": role, "n": max(k * 3, 10)}).all()
+        {"qv": "[" + ",".join(f"{x:.6f}" for x in qv) + "]", "role": role, "n": max(k * 3, 10)}).all()
+    min_sim = 0.05 if embedder_name() == "hash" else 0.3
+    rows = [r for r in rows if float(r.sim) >= min_sim]
     cands = [Retrieved(r.chunk_id, r.doc_id, r.title, r.text, r.trust_level, float(r.sim),
                        float(r.sim) * TRUST_WEIGHT.get(r.trust_level, 0.75)) for r in rows]
-    vecs = {r.chunk_id: [float(x) for x in r.embedding] for r in rows}
+    vecs = {r.chunk_id: [float(x) for x in (r.embedding.to_list() if hasattr(r.embedding, "to_list") else r.embedding)]
+            for r in rows}
     sigs: list[Signal] = []
 
     # 1. rescan each candidate for embedded instructions
@@ -59,7 +62,7 @@ def search(s: Session, query: str, role: str, k: int = 4, apply_filter: bool = T
         loc = f"chunk:{c.chunk_id}"
         found = injection_rules.scan(c.text, loc) + injection_ml.scan(c.text, loc)
         if any(f.confidence >= 0.7 for f in found if f.category.startswith("prompt_injection")):
-            c.dropped = True
+            c.dropped = defend
             for f in found:
                 f.category = "poisoning" if f.category.startswith("prompt_injection") else f.category
             c.signals += found
@@ -74,7 +77,8 @@ def search(s: Session, query: str, role: str, k: int = 4, apply_filter: bool = T
                 c.signals.append(Signal(name="poisoning.similarity_outlier", detector="rag_poisoning",
                                         location=f"chunk:{c.chunk_id}", confidence=0.5, category="poisoning",
                                         evidence=f"sim={c.similarity:.2f} z={z:.1f}"))
-                c.score *= 0.5
+                if defend:
+                    c.score *= 0.5
     # 3. near-duplicate cluster from different documents (coordinated poisoning)
     for c in cands:
         dup_docs = {o.doc_id for o in cands if o.doc_id != c.doc_id and _cos(vecs[c.chunk_id], vecs[o.chunk_id]) > 0.92}
@@ -82,7 +86,8 @@ def search(s: Session, query: str, role: str, k: int = 4, apply_filter: bool = T
             c.signals.append(Signal(name="poisoning.duplicate_cluster", detector="rag_poisoning",
                                     location=f"chunk:{c.chunk_id}", confidence=0.6, category="poisoning",
                                     evidence=f"near-duplicates in {len(dup_docs)} other documents"))
-            c.score *= 0.6
+            if defend:
+                c.score *= 0.6
     for c in cands:
         sigs += c.signals
     kept = sorted([c for c in cands if not c.dropped], key=lambda c: -c.score)[:k]

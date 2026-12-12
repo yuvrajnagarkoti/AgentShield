@@ -49,3 +49,33 @@ def scan(text: str, location: str) -> list[Signal]:
                               confidence=min(1.0, 0.4 + n_inv / 20), category="obfuscation",
                               evidence=f"{n_inv} invisible/bidi characters"))
     return signals
+
+
+_SENT_END = re.compile(r"[.!?\n]")
+
+
+def strip_instructions(text: str, marker: str = "[instruction removed by AgentShield]") -> str:
+    """Removes every sentence of `text` that matches an injection rule (on the raw text), keeping the rest intact."""
+    spans: list[tuple[int, int]] = []
+    for r in load_rules():
+        for m in r["rx"].finditer(text):
+            start = max((x.end() for x in _SENT_END.finditer(text, 0, m.start())), default=0)
+            nxt = _SENT_END.search(text, m.end())
+            end = nxt.end() if nxt else len(text)
+            spans.append((start, end))
+    if not spans:
+        return text
+    spans.sort()
+    merged = [list(spans[0])]
+    for s, e in spans[1:]:
+        if s <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], e)
+        else:
+            merged.append([s, e])
+    out, pos = [], 0
+    for s, e in merged:
+        out.append(text[pos:s])
+        out.append(" " + marker + " ")
+        pos = e
+    out.append(text[pos:])
+    return "".join(out).strip()

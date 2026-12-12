@@ -48,7 +48,7 @@ def scan_document(content: str) -> tuple[list, str]:
 def _store_chunks(s: Session, doc: Document) -> int:
     s.execute(delete(Chunk).where(Chunk.doc_id == doc.doc_id))
     pieces = chunk(hidden_content.visible_text(doc.content))
-    vecs = embed(pieces) if pieces else []
+    vecs = embed([f"{doc.title}. {p}" for p in pieces]) if pieces else []
     for i, (t, v) in enumerate(zip(pieces, vecs)):
         s.add(Chunk(doc_id=doc.doc_id, chunk_index=i, text=t, chunk_hash=sha256(t), embedding=v))
     doc.embedder = embedder_name()
@@ -56,7 +56,7 @@ def _store_chunks(s: Session, doc: Document) -> int:
 
 
 def ingest(s: Session, *, title: str, content: str, source_name: str, allowed_roles: list[str],
-           trust_level: str | None = None, actor: str = "system") -> IngestResult:
+           trust_level: str | None = None, actor: str = "system", enforce: bool = True) -> IngestResult:
     src = s.execute(select(Source).where(Source.name == source_name)).scalar_one_or_none()
     if src is None or not src.allowlisted:
         chain.append(s, "document.rejected", {"title": title, "source": source_name, "reason": "source not allow-listed",
@@ -64,7 +64,7 @@ def ingest(s: Session, *, title: str, content: str, source_name: str, allowed_ro
         return IngestResult(None, "rejected")
     trust = trust_level or src.default_trust
     sigs, verdict = scan_document(content)
-    status = "quarantined" if verdict == "quarantine" else "active"
+    status = "quarantined" if verdict == "quarantine" and enforce else "active"
     doc = Document(source_id=src.source_id, title=title, trust_level=trust, allowed_roles=allowed_roles,
                    content=content, content_hash=sha256(content), status=status,
                    scan_summary={"verdict": verdict, "signals": [x.model_dump() for x in sigs]})

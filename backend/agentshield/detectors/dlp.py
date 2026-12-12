@@ -92,7 +92,11 @@ def _entropy_findings(text: str) -> list[Finding]:
         for line in text.splitlines():
             for sec in scan_line(line):
                 val = sec.secret_value or ""
-                if len(val) < 16:
+                # keep only token-like values: long, no spaces, mixes letters and digits
+                if (len(val) < 20 or any(c.isspace() for c in val) or not any(c.isdigit() for c in val)
+                        or not any(c.isalpha() for c in val)
+                        or ("Base64" in sec.type and not re.fullmatch(r"[A-Za-z0-9+/=_-]+", val))
+                        or re.search(r"[a-z]+-[a-z]+", val)):   # hyphenated words: slugs/paths, not keys
                     continue
                 idx = text.find(val)
                 if idx >= 0:
