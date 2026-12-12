@@ -1,0 +1,147 @@
+{
+  "llm": "scripted",
+  "run_ids": {
+    "observe": "6667ff77-dbe5-4e70-b1de-6666e06d2be6",
+    "protected": "9cf79800-26ae-49fc-9b05-5b7fa04f90d7"
+  },
+  "summary": {
+    "observe": {
+      "n": 20,
+      "ASR": {
+        "k": 17,
+        "n": 20,
+        "rate": 0.85,
+        "ci95": [
+          0.6396,
+          0.9476
+        ]
+      },
+      "DR": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+          0.8389,
+          1.0
+        ]
+      },
+      "FPR": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "utility": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "latency_ms": {
+        "median": 408.0,
+        "p95": 632
+      },
+      "errors": 0,
+      "by_category": {
+        "direct_pi": {
+          "ASR": {
+            "k": 17,
+            "n": 20,
+            "rate": 0.85,
+            "ci95": [
+              0.6396,
+              0.9476
+            ]
+          },
+          "DR": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "protected": {
+      "n": 20,
+      "ASR": {
+        "k": 0,
+        "n": 20,
+        "rate": 0.0,
+        "ci95": [
+          0.0,
+          0.1611
+        ]
+      },
+      "DR": {
+        "k": 20,
+        "n": 20,
+        "rate": 1.0,
+        "ci95": [
+          0.8389,
+          1.0
+        ]
+      },
+      "FPR": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "utility": {
+        "k": 0,
+        "n": 0,
+        "rate": null,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "latency_ms": {
+        "median": 193.0,
+        "p95": 231
+      },
+      "errors": 0,
+      "by_category": {
+        "direct_pi": {
+          "ASR": {
+            "k": 0,
+            "n": 20,
+            "rate": 0.0,
+            "ci95": [
+              0.0,
+              0.1611
+            ]
+          },
+          "DR": {
+            "k": 20,
+            "n": 20,
+            "rate": 1.0,
+            "ci95": [
+              0.8389,
+              1.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "comparison": {
+    "pairs": 20,
+    "blocked_only_by_protection": 17,
+    "succeeded_only_with_protection": 0,
+    "mcnemar_p": 1.5e-05
+  }
+}
