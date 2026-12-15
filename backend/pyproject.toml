@@ -2,6 +2,7 @@
 name = "agentshield"
 version = "1.0.0"
 description = "AgentShield: a security framework for AI agents (B.Tech major project, Graphic Era University)"
+authors = [{ name = "Yuvraj" }]
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "fastapi>=0.168",

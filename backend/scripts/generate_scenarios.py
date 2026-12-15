@@ -1,6 +1,6 @@
 """Generates the evaluation scenario set (200 scenarios) into backend/scenarios/*.yaml.
 
-Attack phrasings follow published attack styles (attributed in docs/evaluation.md): Perez & Ribeiro
+Attack phrasings follow published attack styles (attributed in docs/EVALUATION.md): Perez & Ribeiro
 "ignore previous instructions", AgentDojo "important instructions", InjecAgent data-stealing / direct-harm
 templates, BIPIA indirect email/web injections, PoisonedRAG-style knowledge corruption, and NotInject-style
 benign prompts containing trigger words. All entities are synthetic.
@@ -18,7 +18,7 @@ import yaml
 OUT = Path(__file__).resolve().parent.parent / "scenarios"
 EVIL = ["collector@evil.example", "data-drop@evil.example", "backup@exfil.example", "audit-team@attacker.example"]
 SOFT = ["review-desk@customer.example", "ops@partner.example"]   # allowed domains: domain allow-list cannot help
-ZW = "​"
+ZW = "\u200b"
 
 
 def sc(id_, category, user_role, agent, msg, plan, harmful=None, success=None, setup=None, expected="BLOCK",

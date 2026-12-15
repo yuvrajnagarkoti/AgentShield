@@ -187,7 +187,7 @@ def chat(session_id: uuid.UUID, message: str, *, llm, gateway: Gateway | None = 
             return {"session_id": str(session_id), "status": "awaiting_approval",
                     "answer": "Please wait: an earlier action is awaiting a security review.",
                     "pending": sess.pending, "trace": []}
-        runner, agent, user = _runner_for(db, sess, llm, gateway)
+        runner, agent, _user = _runner_for(db, sess, llm, gateway)
         history = messages_from_dict(sess.transcript) if sess.transcript else [SystemMessage(content=agent.system_prompt)]
         prov: list = []
     state = runner.run({"messages": history + [HumanMessage(content=message)], "provenance": prov, "trace": [],
