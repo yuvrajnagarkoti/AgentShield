@@ -31,7 +31,7 @@ def admin_engine():
     eng = create_engine(get_settings().database_url, pool_pre_ping=True, future=True)
 
     @event.listens_for(eng, "connect")
-    def _on_connect(dbapi_conn, _record):  # noqa: ANN001
+    def _on_connect(dbapi_conn, _record):
         _register_vector(dbapi_conn)
         dbapi_conn.commit()
 
@@ -43,7 +43,7 @@ def app_engine():
     eng = create_engine(get_settings().database_url, pool_pre_ping=True, future=True)
 
     @event.listens_for(eng, "connect")
-    def _restrict(dbapi_conn, _record):  # noqa: ANN001
+    def _restrict(dbapi_conn, _record):
         _register_vector(dbapi_conn)
         with dbapi_conn.cursor() as cur:
             cur.execute(f"SET ROLE {APP_ROLE}")

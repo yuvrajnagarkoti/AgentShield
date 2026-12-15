@@ -181,7 +181,7 @@ class Gateway:
     def _execute(self, db, call: ToolCall, spec, user_role: str, agent_role: str, sess, t0: float,
                  outcome_label: str = "ALLOW") -> GatewayResult:
         rid = str(call.request_id)
-        model, err = registry.validate_args(spec, call.args)
+        model, _err = registry.validate_args(spec, call.args)
         ctx = ToolContext(db=db, user_id=call.user_id, user_role=user_role, agent_role=agent_role,
                           session_id=str(call.session_id) if call.session_id else None, request_id=rid,
                           mode=self.mode)

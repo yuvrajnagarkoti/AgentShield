@@ -9,8 +9,8 @@ import random
 from pwdlib import PasswordHash
 from sqlalchemy import select, text
 
-from agentshield.db.models import (Agent, Customer, Document, HRRecord, Order, Role, RoleToolPermission, Source,
-                                   Ticket, Tool, User, WebPage)
+from agentshield.db.models import (Agent, Customer, HRRecord, Order, Role, RoleToolPermission, Source, Ticket, Tool,
+                                   User, WebPage)
 from agentshield.db.session import admin_session
 from agentshield.db.setup import init_db
 from agentshield.detectors import verhoeff
