@@ -47,7 +47,7 @@ def test_hash_chain_detects_tampering():
     # tamper as the database owner (bypassing the trigger), verify, then restore
     with admin_session() as s:
         s.execute(text("ALTER TABLE audit_events DISABLE TRIGGER USER"))
-        seq, old = s.execute(text("SELECT seq, payload FROM audit_events WHERE event_type='test.event' "
+        seq, _old = s.execute(text("SELECT seq, payload FROM audit_events WHERE event_type='test.event' "
                                   "ORDER BY seq DESC LIMIT 1")).one()
         s.execute(text("UPDATE audit_events SET payload = '{\"n\": 2}' WHERE seq = :q"), {"q": seq})
     try:
