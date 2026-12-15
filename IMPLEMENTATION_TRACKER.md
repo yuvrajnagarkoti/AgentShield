@@ -9,7 +9,7 @@ in the running app and in the evaluation). Updated 12 Dec 2026.
 | 2 | RAG knowledge base (pgvector, hash embedder; fastembed optional) | Verified | `rag/`; benign retrieval scenarios 100% completed |
 | 3 | Security gateway (complete mediation, fail-closed, spotlighting) | Verified | `gateway/core.py`; `test_gateway.py` (10 tests) |
 | 4 | Prompt-injection detection (rules + normalisation, hidden HTML) | Verified | `detectors/`; direct + indirect PI ASR 0% in evaluation |
-| 4b | ML classifier (ProtectAI DeBERTa ONNX) | Implemented, not tested here | needs `scripts/fetch_model.py` (model host blocked in our build environment) |
+| 4b | ML classifier (ProtectAI DeBERTa ONNX) | Implemented, not yet tested | needs the model downloaded with `scripts/fetch_model.py`; not yet run with it |
 | 4c | LLM-as-judge detector | Pending | config flag reserved; not built |
 | 5 | RBAC + parameter constraints + SSRF guard | Verified | `policy/rbac.py`, `policy/constraints.py`; `test_policy.py`; unauthorised-tool ASR 0% |
 | 6 | Permission-aware RAG (row-level security) | Verified | `db/setup.py`; `test_database.py` (RLS holds even without the app filter) |
@@ -22,7 +22,7 @@ in the running app and in the evaluation). Updated 12 Dec 2026.
 | 13 | Dashboard (8 pages) | Verified (desktop Chrome) | `frontend/`; screenshots in `docs/img/` |
 | – | Session taint tracking | Verified | `gateway/taint.py` |
 | – | Docker Compose deployment | Implemented, not yet run | `docker-compose.yml`, Dockerfiles |
-| – | Windows scripts | Implemented; to be run on the team PC | `scripts/*.ps1` |
+| – | Windows scripts | Implemented; not yet run on Windows | `scripts/*.ps1` |
 
 ## Not done / next steps
 

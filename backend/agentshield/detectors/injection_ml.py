@@ -1,7 +1,7 @@
 """Layer 2: ML prompt-injection classifier (ProtectAI deberta-v3-base-prompt-injection-v2, Apache-2.0).
 
-Runs with ONNX Runtime on CPU (no PyTorch). The model is downloaded once with
-`python -m agentshield.cli download-models` (needs Hugging Face access) into
+Runs with ONNX Runtime on CPU (no PyTorch). The model is downloaded once with `scripts/fetch_model.py`
+(needs `uv sync --extra ml` and Hugging Face access) into
 `backend/models/deberta-v3-base-prompt-injection-v2/` (files: model.onnx, tokenizer.json, config.json).
 If the files or `onnxruntime` are missing the detector reports itself unavailable and the
 gateway continues with the other layers (the status is shown on the dashboard).
